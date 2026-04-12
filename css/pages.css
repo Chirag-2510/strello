@@ -1525,7 +1525,7 @@
 
 .settings-color-dot--active {
   transform: scale(1.1);
-  outline: 2px solid white;
+  outline: 2px solid var(--bg-surface);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px currentColor;
   border-color: transparent;

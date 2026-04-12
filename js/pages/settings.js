@@ -354,12 +354,12 @@ function renderAppearanceTab() {
           </div>
           <div class="settings-row__control">
             <div style="display:flex;gap:var(--sp-2)" id="accent-color-picker">
-              <div class="settings-color-dot" data-accent="#7F56D9" data-accent-dim="#6941C6" style="background:#7F56D9" title="Purple"></div>
-              <div class="settings-color-dot" data-accent="#15B79E" data-accent-dim="#0E9384" style="background:#15B79E" title="Teal"></div>
-              <div class="settings-color-dot" data-accent="#2E90FA" data-accent-dim="#1570EF" style="background:#2E90FA" title="Blue"></div>
-              <div class="settings-color-dot" data-accent="#F04438" data-accent-dim="#D92D20" style="background:#F04438" title="Red"></div>
-              <div class="settings-color-dot" data-accent="#F79009" data-accent-dim="#DC6803" style="background:#F79009" title="Orange"></div>
-              <div class="settings-color-dot" data-accent="#12B76A" data-accent-dim="#039855" style="background:#12B76A" title="Green"></div>
+              <div class="settings-color-dot" data-accent="#7F56D9" data-accent-dim="#6941C6" style="background:#7F56D9;color:#7F56D9" title="Purple"></div>
+              <div class="settings-color-dot" data-accent="#15B79E" data-accent-dim="#0E9384" style="background:#15B79E;color:#15B79E" title="Teal"></div>
+              <div class="settings-color-dot" data-accent="#2E90FA" data-accent-dim="#1570EF" style="background:#2E90FA;color:#2E90FA" title="Blue"></div>
+              <div class="settings-color-dot" data-accent="#F04438" data-accent-dim="#D92D20" style="background:#F04438;color:#F04438" title="Red"></div>
+              <div class="settings-color-dot" data-accent="#F79009" data-accent-dim="#DC6803" style="background:#F79009;color:#F79009" title="Orange"></div>
+              <div class="settings-color-dot" data-accent="#12B76A" data-accent-dim="#039855" style="background:#12B76A;color:#12B76A" title="Green"></div>
             </div>
           </div>
         </div>
