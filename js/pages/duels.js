@@ -1,22 +1,34 @@
 // ═══════════════════════════════════════════
-// ScholarSync — Deadline Duels Page
+// Strello — Deadline Duels Page
 // ═══════════════════════════════════════════
 
-import { duels, users, CURRENT_USER_ID } from '../mock-data.js';
-import { getUserById, getUserAvatar, getCountdown, formatDate, showToast } from '../utils/helpers.js';
+import { getDuels, getUsers, getCurrentUser } from '../data-service.js';
+import { getCountdown, formatDate, showToast } from '../utils/helpers.js';
 
 let countdownIntervals = [];
+let duelsData = [];
+let usersData = [];
+let currentUserId = null;
 
-export function render() {
-  const activeDuels = duels.filter(d => d.status === 'active');
-  const pastDuels = duels.filter(d => d.status !== 'active');
+function getUserById(id) { return usersData.find(u => u.id === id) || null; }
+function getUserAvatar(user, cls = '') {
+  if (!user) return '<div class="avatar">?</div>';
+  if (user.avatar_url) return `<div class="avatar ${cls}"><img src="${user.avatar_url}" alt="${user.name}" style="width:100%;height:100%;border-radius:50%;object-fit:cover"></div>`;
+  return `<div class="avatar ${cls}" style="background:${user.color || '#7F56D9'}">${user.initials || '?'}</div>`;
+}
+
+export async function render(currentUser) {
+  [duelsData, usersData] = await Promise.all([getDuels(), getUsers()]);
+  currentUserId = currentUser.id;
+  const activeDuels = duelsData.filter(d => d.status === 'active');
+  const pastDuels = duelsData.filter(d => d.status !== 'active');
 
   return `
     <div class="page page-enter" id="duels-page">
       <!-- Header -->
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-8)">
         <div>
-          <h2 style="margin-bottom:var(--sp-2)">⚔️ Deadline Duels</h2>
+          <h2 style="margin-bottom:var(--sp-2)"><i data-lucide="swords" style="width:24px;height:24px"></i> Deadline Duels</h2>
           <p style="color:var(--text-secondary);font-size:var(--fs-sm)">Challenge friends, set stakes, and stay accountable.</p>
         </div>
         <button class="btn btn--primary btn--lg btn--pill" id="create-duel-btn">
@@ -26,7 +38,7 @@ export function render() {
 
       <!-- Active Duels -->
       <div class="section-header">
-        <h3 class="section-title">🔥 Active (${activeDuels.length})</h3>
+        <h3 class="section-title"><i data-lucide="flame" style="width:18px;height:18px"></i> Active (${activeDuels.length})</h3>
       </div>
       <div class="duels-grid" style="margin-bottom:var(--sp-10)">
         ${activeDuels.map(duel => renderDuelCard(duel)).join('')}
@@ -34,7 +46,7 @@ export function render() {
 
       <!-- Past Duels -->
       <div class="section-header">
-        <h3 class="section-title">📜 Past Duels (${pastDuels.length})</h3>
+        <h3 class="section-title"><i data-lucide="scroll" style="width:18px;height:18px"></i> Past Duels (${pastDuels.length})</h3>
       </div>
       <div class="duels-grid">
         ${pastDuels.map(duel => renderDuelCard(duel)).join('')}
@@ -44,7 +56,7 @@ export function render() {
       <div class="modal-overlay hidden" id="duel-modal">
         <div class="modal">
           <div class="modal__header">
-            <h3 class="modal__title">⚔️ Create New Duel</h3>
+            <h3 class="modal__title"><i data-lucide="swords" style="width:20px;height:20px"></i> Create New Duel</h3>
             <button class="modal__close" id="close-duel-modal">✕</button>
           </div>
           <div class="modal__body">
@@ -52,7 +64,7 @@ export function render() {
               <label class="form-label">Challenge Partner</label>
               <select class="form-select" id="duel-partner">
                 <option value="">Select a friend...</option>
-                ${users.filter(u => u.id !== CURRENT_USER_ID).map(u => `
+                ${usersData.filter(u => u.id !== currentUserId).map(u => `
                   <option value="${u.id}">${u.name} ${u.online ? '🟢' : '⚪'}</option>
                 `).join('')}
               </select>
@@ -72,7 +84,7 @@ export function render() {
           </div>
           <div class="modal__footer">
             <button class="btn btn--secondary" id="cancel-duel">Cancel</button>
-            <button class="btn btn--primary" id="confirm-duel">⚔️ Lock It In</button>
+            <button class="btn btn--primary" id="confirm-duel"><i data-lucide="lock" style="width:14px;height:14px"></i> Lock It In</button>
           </div>
         </div>
       </div>
@@ -131,7 +143,7 @@ function renderDuelCard(duel) {
 
       <!-- Topic -->
       <div class="duel-card__topic">${duel.topic}</div>
-      <div class="duel-card__stake">🎯 ${duel.stake_description}</div>
+      <div class="duel-card__stake">Stake: ${duel.stake_description}</div>
 
       <!-- Progress -->
       <div class="duel-card__progress">
@@ -194,7 +206,7 @@ export function init() {
   countdownIntervals.forEach(clearInterval);
   countdownIntervals = [];
 
-  duels.filter(d => d.status === 'active').forEach(duel => {
+  duelsData.filter(d => d.status === 'active').forEach(duel => {
     const interval = setInterval(() => {
       const cd = getCountdown(duel.deadline);
       const dEl = document.getElementById(`cd-${duel.id}-d`);
@@ -242,13 +254,13 @@ export function init() {
     }
 
     const partner = getUserById(partnerId);
-    const currentUser = getUserById(CURRENT_USER_ID);
+    const currentUser = getUserById(currentUserId);
 
     modal.classList.add('hidden');
     
     // Show contract
     document.getElementById('contract-content').innerHTML = `
-      <div class="duel-contract__title">⚔️ Duel Contract</div>
+      <div class="duel-contract__title"><i data-lucide="swords" style="width:24px;height:24px"></i> Duel Contract</div>
       <div class="duel-contract__text">
         <strong>${currentUser.name}</strong> and <strong>${partner.name}</strong> have committed to complete
         <em>"${topic}"</em> by <strong>${new Date(deadline).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</strong>.

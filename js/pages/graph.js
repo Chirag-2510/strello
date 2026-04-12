@@ -1,17 +1,47 @@
 // ═══════════════════════════════════════════
-// ScholarSync — Knowledge Graph Page (D3.js)
+// Strello — Knowledge Graph Page (D3.js)
 // ═══════════════════════════════════════════
 
-import { graphNodes, graphEdges, subjectColors } from '../mock-data.js';
+import { getGraphNodes, getGraphEdges, getSubjectColors } from '../data-service.js';
 import { getStrengthColor, getStrengthLabel, getSubjectTag, formatRelativeTime, createProgressRing, showToast } from '../utils/helpers.js';
 
 let simulation = null;
 let selectedNode = null;
-let activeFilters = new Set(Object.keys(subjectColors));
+let graphNodes = [];
+let graphEdges = [];
+let subjectColors = {};
+let activeFilters = new Set();
 
-export function render() {
-  const subjects = Object.keys(subjectColors);
-  const avgStrength = (graphNodes.reduce((s, n) => s + n.strength, 0) / graphNodes.length).toFixed(2);
+// Fallback color palette for subjects not in subjectColors table
+const FALLBACK_PALETTE = [
+  { bg:'#F0F4FF', color:'#3538CD', node:'#444CE7' },
+  { bg:'#FFF1F3', color:'#C01048', node:'#E31B54' },
+  { bg:'#F0FDF9', color:'#107569', node:'#15B79E' },
+  { bg:'#FFF6ED', color:'#B93815', node:'#EF6820' },
+  { bg:'#F5F3FF', color:'#5925DC', node:'#7A5AF8' },
+  { bg:'#ECFDF3', color:'#039855', node:'#12B76A' },
+];
+
+function getOrCreateSubjectColor(subject) {
+  if (subjectColors[subject]) return subjectColors[subject];
+  const idx = [...new Set(graphNodes.map(n => n.subject))].indexOf(subject);
+  const fallback = FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
+  subjectColors[subject] = fallback;
+  return fallback;
+}
+
+export async function render() {
+  [graphNodes, graphEdges, subjectColors] = await Promise.all([
+    getGraphNodes(), getGraphEdges(), getSubjectColors()
+  ]);
+
+  // Build subject set from ACTUAL node data (not just the palette table)
+  const subjectsFromNodes = [...new Set(graphNodes.map(n => n.subject).filter(Boolean))];
+  subjectsFromNodes.forEach(s => getOrCreateSubjectColor(s)); // ensure colors exist
+  activeFilters = new Set(subjectsFromNodes);
+
+  const subjects = subjectsFromNodes;
+  const avgStrength = graphNodes.length ? (graphNodes.reduce((s, n) => s + n.strength, 0) / graphNodes.length).toFixed(2) : '0';
   const weakCount = graphNodes.filter(n => n.strength < 0.4).length;
 
   return `
@@ -54,12 +84,13 @@ export function render() {
           <div class="card card--compact card--no-hover">
             <h4 style="font-size:var(--fs-sm);font-weight:var(--fw-semibold);margin-bottom:var(--sp-3)">Subject Filters</h4>
             <div class="graph-filters">
-              ${subjects.map(s => `
-                <button class="graph-filter active" data-subject="${s}" style="border-color:${subjectColors[s].node}40">
-                  <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${subjectColors[s].node};margin-right:4px"></span>
-                  ${s.split(' ').slice(-1)[0]}
-                </button>
-              `).join('')}
+              ${subjects.length ? subjects.map(s => {
+                const c = subjectColors[s] || FALLBACK_PALETTE[0];
+                return `<button class="graph-filter active" data-subject="${s}" style="border-color:${c.node}40">
+                  <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c.node};margin-right:4px"></span>
+                  ${s.split(' ').pop()}
+                </button>`;
+              }).join('') : '<span style="font-size:var(--fs-xs);color:var(--text-tertiary)">No subjects yet</span>'}
               <button class="graph-filter" id="show-weak-btn" style="border-color:var(--accent-danger)40">
                 ⚠️ Weak Only
               </button>
@@ -79,7 +110,7 @@ export function render() {
 
           <!-- Weak Concepts -->
           <div class="card card--compact card--no-hover">
-            <h4 style="font-size:var(--fs-sm);font-weight:var(--fw-semibold);margin-bottom:var(--sp-3)">⚠️ Review Queue</h4>
+            <h4 style="font-size:var(--fs-sm);font-weight:var(--fw-semibold);margin-bottom:var(--sp-3)"><i data-lucide="alert-triangle" style="width:14px;height:14px"></i> Review Queue</h4>
             <div style="display:flex;flex-direction:column;gap:var(--sp-2)">
               ${graphNodes.filter(n => n.strength < 0.4).sort((a, b) => a.strength - b.strength).map(node => `
                 <div class="weak-concept" data-node-id="${node.id}" style="cursor:pointer">
@@ -98,7 +129,7 @@ export function render() {
   `;
 }
 
-export function init() {
+export async function init() {
   // Wait for D3 to be available
   if (typeof d3 === 'undefined') {
     setTimeout(init, 100);
@@ -307,7 +338,7 @@ function showNodeDetail(node) {
   selectedNode = node;
   const relatedEdges = graphEdges.filter(e => e.source === node.id || e.target === node.id ||
     e.source?.id === node.id || e.target?.id === node.id);
-  
+
   const relatedNodes = relatedEdges.map(e => {
     const otherId = (e.source === node.id || e.source?.id === node.id)
       ? (e.target?.id || e.target)
@@ -315,7 +346,7 @@ function showNodeDetail(node) {
     return { edge: e, node: graphNodes.find(n => n.id === otherId) };
   }).filter(r => r.node);
 
-  document.getElementById('node-detail-panel').innerHTML = `
+  const panelHtml = `
     <div class="card card--accent card--no-hover node-detail">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--sp-3)">
         <div>
@@ -328,7 +359,7 @@ function showNodeDetail(node) {
       </div>
 
       <p style="font-size:var(--fs-sm);color:var(--text-secondary);line-height:var(--lh-relaxed);margin-bottom:var(--sp-4)">
-        ${node.definition}
+        ${node.definition || 'No definition yet.'}
       </p>
 
       <div class="node-detail__strength">
@@ -348,8 +379,12 @@ function showNodeDetail(node) {
       </div>
 
       <div class="node-detail__actions" style="margin-bottom:var(--sp-4)">
-        <button class="btn btn--primary btn--sm" onclick="window.ScholarSync?.toast('Review Started', 'Reviewing ${node.label}...', 'info')">📖 Review Now</button>
-        <button class="btn btn--secondary btn--sm">📝 Quiz Me</button>
+        <button class="btn btn--primary btn--sm" data-action="review" data-node-id="${node.id}">
+          📖 Review Now
+        </button>
+        <button class="btn btn--secondary btn--sm" data-action="quiz" data-node-id="${node.id}">
+          📝 Quiz Me
+        </button>
       </div>
 
       ${relatedNodes.length > 0 ? `
@@ -367,7 +402,192 @@ function showNodeDetail(node) {
       ` : ''}
     </div>
   `;
+
+  document.getElementById('node-detail-panel').innerHTML = panelHtml;
+
+  // Wire up Review Now
+  const panel = document.getElementById('node-detail-panel');
+  panel.querySelector('[data-action="review"]')?.addEventListener('click', async () => {
+    const newStrength = Math.min(1.0, parseFloat((node.strength + 0.05).toFixed(2)));
+    try {
+      const res = await fetch(`/api/graph/nodes/${node.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ strength: newStrength, last_reviewed: new Date().toISOString() }),
+      });
+      if (res.ok) {
+        node.strength = newStrength;
+        node.last_reviewed = new Date().toISOString();
+        showToast('Reviewed! 📖', `${node.label} strength: ${Math.round(newStrength * 100)}%`, 'success');
+        showNodeDetail(node);
+      }
+    } catch (_) {
+      showToast('Review Saved', `Keep studying ${node.label}!`, 'info');
+    }
+  });
+
+  // Wire up Quiz Me
+  panel.querySelector('[data-action="quiz"]')?.addEventListener('click', () => showQuizModal(node));
 }
+
+async function showQuizModal(node) {
+  document.getElementById('graph-quiz-modal')?.remove();
+
+  // ── Shell with loading state ──
+  const modal = document.createElement('div');
+  modal.id = 'graph-quiz-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);backdrop-filter:blur(6px);';
+  modal.innerHTML = `
+    <div style="background:var(--bg-surface);border-radius:var(--radius-xl);box-shadow:var(--shadow-xl);width:100%;max-width:520px;overflow:hidden;">
+      <div style="padding:var(--sp-5) var(--sp-6);border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:var(--sp-2)">
+          <span style="font-size:1.2rem">📝</span>
+          <span style="font-weight:var(--fw-semibold)">Quiz Me — ${node.label}</span>
+        </div>
+        <button id="quiz-close" style="background:none;border:none;cursor:pointer;color:var(--text-tertiary);font-size:1.2rem;line-height:1">✕</button>
+      </div>
+      <div id="quiz-body" style="padding:var(--sp-6);min-height:220px;display:flex;align-items:center;justify-content:center">
+        <div style="text-align:center;color:var(--text-tertiary)">
+          <div style="animation:spin 1s linear infinite;display:inline-block;font-size:1.5rem;margin-bottom:var(--sp-3)">⏳</div>
+          <div style="font-size:var(--fs-sm)">Scanning your notes for context…</div>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  document.getElementById('quiz-close').addEventListener('click', () => modal.remove());
+  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+
+  // ── Fetch questions from API ──
+  let questions = [], fromNotes = 0;
+  try {
+    const res = await fetch('/api/quiz/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nodeId: node.id }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      questions = data.questions || [];
+      fromNotes = data.noteSentencesFound || 0;
+    }
+  } catch (_) {}
+
+  if (!questions.length) {
+    document.getElementById('quiz-body').innerHTML = `
+      <div style="text-align:center;color:var(--text-tertiary);padding:var(--sp-4)">
+        <div style="font-size:2rem;margin-bottom:var(--sp-3)">😕</div>
+        <div style="font-size:var(--fs-sm)">No questions yet.<br>Add a definition and notes about <strong>${node.label}</strong> to generate questions.</div>
+      </div>`;
+    return;
+  }
+
+  const TYPE_ICONS  = { definition: '📖', fill_blank: '✏️', notes_context: '📒', relationship: '🔗' };
+  const TYPE_LABELS = { definition: 'Definition', fill_blank: 'Fill in the blank', notes_context: 'From your notes', relationship: 'Concept relationship' };
+
+  let currentQ = 0, revealed = false;
+  const results = new Array(questions.length).fill(null);
+
+  function renderQ() {
+    const q = questions[currentQ];
+    revealed = false;
+    document.getElementById('quiz-body').innerHTML = `
+      <div style="width:100%">
+        <div style="margin-bottom:var(--sp-4)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:var(--fs-xs);color:var(--text-tertiary)">${TYPE_ICONS[q.type] || '❓'} ${TYPE_LABELS[q.type] || 'Question'}</span>
+            <span style="font-size:var(--fs-xs);color:var(--text-tertiary)">Q${currentQ + 1} / ${questions.length}</span>
+          </div>
+          <div style="height:4px;background:var(--bg-primary);border-radius:999px;overflow:hidden">
+            <div style="height:100%;width:${((currentQ + 1) / questions.length) * 100}%;background:linear-gradient(90deg,#7F56D9,#6941C6);transition:width 0.3s;border-radius:999px"></div>
+          </div>
+          ${fromNotes > 0 ? `<div style="font-size:10px;color:var(--text-disabled);margin-top:3px">${fromNotes} relevant sentence${fromNotes !== 1 ? 's' : ''} found in your notes</div>` : ''}
+        </div>
+
+        <p style="font-size:var(--fs-md);font-weight:var(--fw-medium);line-height:var(--lh-relaxed);margin-bottom:4px">${q.question}</p>
+        <span style="font-size:10px;color:var(--text-disabled);font-style:italic;display:block;margin-bottom:var(--sp-4)">Source: ${q.source}</span>
+
+        <div id="quiz-flipcard" style="perspective:1000px;cursor:pointer;margin-bottom:var(--sp-4)" title="Click to reveal">
+          <div id="quiz-card-inner" style="position:relative;min-height:90px;transition:transform 0.4s;transform-style:preserve-3d">
+            <div style="position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--bg-primary);border:2px dashed var(--border-subtle);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:var(--sp-4)">
+              <span style="font-size:1.3rem">🤔</span>
+              <span style="font-size:var(--fs-xs);color:var(--text-tertiary)">Click to reveal answer</span>
+            </div>
+            <div style="position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--accent-primary-light);border:2px solid rgba(127,86,217,0.25);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;padding:var(--sp-4);transform:rotateY(180deg)">
+              <p style="font-size:var(--fs-sm);color:var(--text-primary);text-align:center;line-height:var(--lh-relaxed);margin:0">${q.answer}</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-grade-row" style="display:flex;gap:var(--sp-3);opacity:0;transition:opacity 0.2s;pointer-events:none">
+          <button id="quiz-wrong" class="btn btn--secondary btn--sm" style="flex:1">😕 Needs work</button>
+          <button id="quiz-right" class="btn btn--primary btn--sm" style="flex:1">✅ Got it!</button>
+        </div>
+      </div>`;
+
+    document.getElementById('quiz-flipcard').addEventListener('click', () => {
+      if (revealed) return;
+      revealed = true;
+      document.getElementById('quiz-card-inner').style.transform = 'rotateY(180deg)';
+      const row = document.getElementById('quiz-grade-row');
+      row.style.opacity = '1'; row.style.pointerEvents = 'auto';
+    });
+
+    document.getElementById('quiz-wrong').addEventListener('click', () => { results[currentQ] = 'wrong'; advance(); });
+    document.getElementById('quiz-right').addEventListener('click', () => { results[currentQ] = 'right'; advance(); });
+  }
+
+  function advance() {
+    currentQ < questions.length - 1 ? (currentQ++, renderQ()) : renderSummary();
+  }
+
+  async function renderSummary() {
+    const correct = results.filter(r => r === 'right').length;
+    const pct = Math.round((correct / questions.length) * 100);
+    const emoji = pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪';
+    const delta = parseFloat(((correct / questions.length) * 0.15).toFixed(2));
+    const newStrength = Math.min(1.0, parseFloat((node.strength + delta).toFixed(2)));
+
+    document.getElementById('quiz-body').innerHTML = `
+      <div style="width:100%;text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:var(--sp-3)">${emoji}</div>
+        <h3 style="font-size:var(--fs-lg);font-weight:800;margin-bottom:var(--sp-1)">${correct}/${questions.length} correct</h3>
+        <p style="font-size:var(--fs-sm);color:var(--text-secondary);margin-bottom:var(--sp-5)">${pct}% — ${pct >= 80 ? 'Excellent recall!' : pct >= 50 ? 'Good progress!' : 'Keep reviewing!'}</p>
+
+        <div style="text-align:left;margin-bottom:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)">
+          ${questions.map((q, i) => `
+            <div style="display:flex;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-radius:var(--radius-md);background:${results[i] === 'right' ? 'rgba(18,183,106,0.08)' : 'rgba(240,68,56,0.08)'}">
+              <span style="flex-shrink:0;margin-top:1px">${results[i] === 'right' ? '✅' : '❌'}</span>
+              <span style="font-size:var(--fs-xs);color:var(--text-secondary);line-height:1.5">${q.question.length > 90 ? q.question.slice(0, 90) + '…' : q.question}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <p style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-bottom:var(--sp-4)">
+          ${node.label} strength: ${Math.round(node.strength * 100)}% → ${Math.round(newStrength * 100)}%
+        </p>
+        <div style="display:flex;gap:var(--sp-3);justify-content:center">
+          <button id="quiz-retry" class="btn btn--secondary btn--sm">🔁 Retry</button>
+          <button id="quiz-done" class="btn btn--primary btn--sm">Done</button>
+        </div>
+      </div>`;
+
+    try {
+      const res = await fetch(`/api/graph/nodes/${node.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ strength: newStrength, last_reviewed: new Date().toISOString() }),
+      });
+      if (res.ok) { node.strength = newStrength; showNodeDetail(node); }
+    } catch (_) {}
+
+    document.getElementById('quiz-done').addEventListener('click', () => modal.remove());
+    document.getElementById('quiz-retry').addEventListener('click', () => { currentQ = 0; results.fill(null); renderQ(); });
+  }
+
+  renderQ();
+}
+
+
 
 function initFilters() {
   document.querySelectorAll('.graph-filter[data-subject]').forEach(btn => {

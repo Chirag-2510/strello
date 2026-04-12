@@ -1,19 +1,10 @@
 // ═══════════════════════════════════════════
-// ScholarSync — Helper Utilities
+// Strello — Helper Utilities
 // ═══════════════════════════════════════════
-
-import { users } from '../mock-data.js';
 
 // ── Scoring ──
 export function calculateScore(user) {
-  return (user.duels_won * 100) + (user.streak * 15) + (user.concepts_mastered * 10) + (user.sessions_completed * 5);
-}
-
-export function getLeaderboard() {
-  return users
-    .map(u => ({ ...u, score: calculateScore(u), badges: getBadges(u) }))
-    .sort((a, b) => b.score - a.score)
-    .map((u, i) => ({ ...u, rank: i + 1 }));
+  return ((user.duels_won || 0) * 100) + ((user.streak || 0) * 15) + ((user.concepts_mastered || 0) * 10) + ((user.sessions_completed || 0) * 5);
 }
 
 // ── Badges ──
@@ -132,15 +123,7 @@ export function createProgressRing(size, strokeWidth, progress, color) {
   `;
 }
 
-// ── User Lookup ──
-export function getUserById(id) {
-  return users.find(u => u.id === id);
-}
 
-export function getUserAvatar(user, sizeClass = '') {
-  const cls = sizeClass ? `avatar ${sizeClass}` : 'avatar';
-  return `<div class="${cls}" style="background:${user.color}">${user.initials}</div>`;
-}
 
 // ── Subject Tag ──
 export function getSubjectTag(subject) {
@@ -180,7 +163,12 @@ export function showToast(title, message, type = 'info') {
     toastContainer = document.getElementById('toast-container');
   }
   
-  const icons = { success: '✅', warning: '⚠️', error: '❌', info: '💡' };
+  const icons = {
+    success: '<i data-lucide="check-circle" style="width:20px;height:20px;color:var(--accent-success)"></i>',
+    warning: '<i data-lucide="alert-triangle" style="width:20px;height:20px;color:var(--accent-warning)"></i>',
+    error: '<i data-lucide="x-circle" style="width:20px;height:20px;color:var(--accent-danger)"></i>',
+    info: '<i data-lucide="info" style="width:20px;height:20px;color:var(--accent-primary)"></i>'
+  };
   const toast = document.createElement('div');
   toast.className = `toast toast--${type}`;
   toast.innerHTML = `
@@ -193,6 +181,8 @@ export function showToast(title, message, type = 'info') {
   `;
   
   toastContainer.appendChild(toast);
+  // Render Lucide icons in the new toast
+  if (window.lucide) lucide.createIcons({ nodes: [toast] });
   setTimeout(() => toast.remove(), 5000);
 }
 

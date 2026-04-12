@@ -1,8 +1,8 @@
 // ═══════════════════════════════════════════
-// ScholarSync — AI Chat Panel
+// Strello — AI Chat Panel
 // ═══════════════════════════════════════════
 
-import { aiChatResponses } from '../mock-data.js';
+
 
 let chatOpen = false;
 let chatMessages = [];
@@ -18,7 +18,7 @@ export function initChat() {
     panel.classList.toggle('hidden', !chatOpen);
     toggle.innerHTML = chatOpen ? '✕' : '🤖';
     if (chatOpen && chatMessages.length === 0) {
-      addAIMessage('Hey! 👋 I\'m ScholarSync AI. 12-day streak and counting — what do you want to crush today?');
+      addAIMessage('Hey! 👋 I\'m Strello AI. 12-day streak and counting — what do you want to crush today?');
     }
   });
 
@@ -85,19 +85,20 @@ function hideTyping() {
 }
 
 function getAIResponse(text) {
-  for (const { trigger, response } of aiChatResponses) {
-    if (trigger.test(text)) {
-      return response.ui_message;
-    }
-  }
+  const lower = text.toLowerCase();
   
-  // Default responses
+  if (/scan|inbox|email/i.test(lower)) return 'I\'ll scan your inbox for study materials. Head to the Inbox Scanner page!';
+  if (/duel|challenge/i.test(lower)) return 'Ready for a duel? Go to Deadline Duels and pick your opponent!';
+  if (/graph|concept/i.test(lower)) return 'Check your Knowledge Graph to see how your concepts connect.';
+  if (/schedule|session|study/i.test(lower)) return 'Your next study session is on your Schedule page. Want me to create a new one?';
+  if (/streak|score|rank/i.test(lower)) return 'Check the Wall of Fame to see where you stand on the leaderboard!';
+  
   const defaults = [
     'On it. What subject should I focus on?',
     'Tell me more — are we talking ML, Chem, Math, or History?',
     'I\'m ready when you are. Try "scan inbox" or "create a duel" to get started.',
     'Solid question. Let me check your knowledge graph for that…',
-    'Your next study session is tomorrow at 8 AM. Want me to reschedule?',
+    'Your next study session is coming up. Want me to reschedule?',
   ];
   
   return defaults[Math.floor(Math.random() * defaults.length)];

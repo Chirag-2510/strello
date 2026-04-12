@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════
-// ScholarSync — Mock Data
+// Strello — Mock Data
 // ═══════════════════════════════════════════
 
 export const CURRENT_USER_ID = 'usr_001';
@@ -358,16 +358,16 @@ export const duels = [
 
 // ── Study Sessions (Calendar Events) ──
 export const studySessions = [
-  { id: 'ss_001', title: '📚 ScholarSync: Attention Mechanisms — Session 1', topic: 'Attention Mechanisms', concepts: ['Self-Attention', 'Multi-Head Attention', 'Query-Key-Value'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0).toISOString(), duration: 90, completed: false, duel_id: 'duel_001', type: 'study' },
-  { id: 'ss_002', title: '📚 ScholarSync: Attention Mechanisms — Session 2', topic: 'Attention Mechanisms', concepts: ['Transformer', 'Positional Encoding', 'Layer Normalization'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 18, 0).toISOString(), duration: 60, completed: false, duel_id: 'duel_001', type: 'study' },
-  { id: 'ss_003', title: '📚 ScholarSync: Stereochemistry — Session 1', topic: 'Stereochemistry', concepts: ['Chirality', 'Enantiomers', 'R/S Configuration'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0).toISOString(), duration: 90, completed: false, duel_id: 'duel_002', type: 'study' },
-  { id: 'ss_004', title: '📚 ScholarSync: Eigenvalue Review — Session 1', topic: 'Eigenvalue Review', concepts: ['Eigenvalues', 'Determinants', 'Matrix Decomposition'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 10, 0).toISOString(), duration: 60, completed: true, type: 'study' },
-  { id: 'ss_005', title: '📚 ScholarSync: Attention Mechanisms — Session 3', topic: 'Attention Mechanisms', concepts: ['BERT', 'GPT', 'Encoder-Decoder'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 8, 0).toISOString(), duration: 90, completed: false, duel_id: 'duel_001', type: 'study' },
-  { id: 'ss_006', title: '📚 ScholarSync: Stereochemistry — Session 2', topic: 'Stereochemistry', concepts: ['Diastereomers', 'Meso Compounds', 'Optical Activity'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3, 18, 0).toISOString(), duration: 60, completed: false, duel_id: 'duel_002', type: 'study' },
-  { id: 'ss_007', title: '📚 ScholarSync: French Revolution — Session 1', topic: 'French Revolution', concepts: ['Estates-General', 'Declaration of Rights', 'Enlightenment Ideas'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 17, 0).toISOString(), duration: 60, completed: false, type: 'study' },
+  { id: 'ss_001', title: '📚 Strello: Attention Mechanisms — Session 1', topic: 'Attention Mechanisms', concepts: ['Self-Attention', 'Multi-Head Attention', 'Query-Key-Value'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0).toISOString(), duration: 90, completed: false, duel_id: 'duel_001', type: 'study' },
+  { id: 'ss_002', title: '📚 Strello: Attention Mechanisms — Session 2', topic: 'Attention Mechanisms', concepts: ['Transformer', 'Positional Encoding', 'Layer Normalization'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 18, 0).toISOString(), duration: 60, completed: false, duel_id: 'duel_001', type: 'study' },
+  { id: 'ss_003', title: '📚 Strello: Stereochemistry — Session 1', topic: 'Stereochemistry', concepts: ['Chirality', 'Enantiomers', 'R/S Configuration'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0).toISOString(), duration: 90, completed: false, duel_id: 'duel_002', type: 'study' },
+  { id: 'ss_004', title: '📚 Strello: Eigenvalue Review — Session 1', topic: 'Eigenvalue Review', concepts: ['Eigenvalues', 'Determinants', 'Matrix Decomposition'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 10, 0).toISOString(), duration: 60, completed: true, type: 'study' },
+  { id: 'ss_005', title: '📚 Strello: Attention Mechanisms — Session 3', topic: 'Attention Mechanisms', concepts: ['BERT', 'GPT', 'Encoder-Decoder'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 8, 0).toISOString(), duration: 90, completed: false, duel_id: 'duel_001', type: 'study' },
+  { id: 'ss_006', title: '📚 Strello: Stereochemistry — Session 2', topic: 'Stereochemistry', concepts: ['Diastereomers', 'Meso Compounds', 'Optical Activity'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3, 18, 0).toISOString(), duration: 60, completed: false, duel_id: 'duel_002', type: 'study' },
+  { id: 'ss_007', title: '📚 Strello: French Revolution — Session 1', topic: 'French Revolution', concepts: ['Estates-General', 'Declaration of Rights', 'Enlightenment Ideas'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 17, 0).toISOString(), duration: 60, completed: false, type: 'study' },
   { id: 'ss_008', title: '🔴 Missed deadline check-in', topic: 'CNN Comparison', concepts: [], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 2, 14, 0).toISOString(), duration: 30, completed: false, duel_id: 'duel_005', type: 'checkin' },
-  { id: 'ss_009', title: '📚 ScholarSync: Regularization Techniques — Session 1', topic: 'Regularization Techniques', concepts: ['Regularization', 'Overfitting', 'Transfer Learning'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 4, 9, 0).toISOString(), duration: 90, completed: false, type: 'study' },
-  { id: 'ss_010', title: '📚 ScholarSync: Stereochemistry — Session 3', topic: 'Stereochemistry', concepts: ['Fischer Projections', 'Racemic Mixtures', 'Specific Rotation'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 5, 18, 0).toISOString(), duration: 60, completed: false, duel_id: 'duel_002', type: 'study' },
+  { id: 'ss_009', title: '📚 Strello: Regularization Techniques — Session 1', topic: 'Regularization Techniques', concepts: ['Regularization', 'Overfitting', 'Transfer Learning'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 4, 9, 0).toISOString(), duration: 90, completed: false, type: 'study' },
+  { id: 'ss_010', title: '📚 Strello: Stereochemistry — Session 3', topic: 'Stereochemistry', concepts: ['Fischer Projections', 'Racemic Mixtures', 'Specific Rotation'], date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 5, 18, 0).toISOString(), duration: 60, completed: false, duel_id: 'duel_002', type: 'study' },
 ];
 
 // ── Recent Activity Feed ──

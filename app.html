@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="ScholarSync — AI-powered student productivity platform. Extract notes, build knowledge graphs, duel friends, and climb the leaderboard.">
-  <title>ScholarSync — Student Productivity Platform</title>
+  <meta name="description" content="Strello — AI-powered student productivity platform. Extract notes, build knowledge graphs, duel friends, and climb the leaderboard.">
+  <title>Strello — Student Productivity Platform</title>
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
 
+  <!-- Lucide Icons (Untitled UI uses these) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
   <!-- D3.js for Knowledge Graph -->
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 
   <!-- Favicon -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>S</text></svg>">
 </head>
 <body>
 
@@ -24,46 +27,56 @@
     <aside class="sidebar" id="sidebar">
       <!-- Logo -->
       <div class="sidebar__logo">
-        <div class="sidebar__logo-icon">📚</div>
-        <div class="sidebar__logo-text"><span>Scholar</span>Sync</div>
+        <div class="sidebar__logo-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="22" height="22" rx="6" fill="white" fill-opacity="0.15"/>
+            <path d="M7 8.5C7 7.67 7.67 7 8.5 7H13C14.1 7 15 7.9 15 9C15 10.1 14.1 11 13 11H9C7.9 11 7 11.9 7 13C7 14.1 7.9 15 9 15H13.5C14.33 15 15 14.33 15 13.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="sidebar__logo-text">Strello</div>
       </div>
 
       <!-- Navigation -->
       <nav class="sidebar__nav">
         <span class="sidebar__section-label">Main</span>
         <a class="nav-item active" data-page="dashboard" id="nav-dashboard">
-          <span class="nav-item__icon">🏠</span>
+          <span class="nav-item__icon"><i data-lucide="layout-dashboard" style="width:18px;height:18px"></i></span>
           Dashboard
         </a>
         <a class="nav-item" data-page="inbox" id="nav-inbox">
-          <span class="nav-item__icon">📬</span>
+          <span class="nav-item__icon"><i data-lucide="mail" style="width:18px;height:18px"></i></span>
           Inbox Scanner
-          <span class="nav-item__badge">5</span>
+          <span class="nav-item__badge hidden" id="badge-inbox">0</span>
         </a>
         <a class="nav-item" data-page="schedule" id="nav-schedule">
-          <span class="nav-item__icon">📅</span>
+          <span class="nav-item__icon"><i data-lucide="calendar" style="width:18px;height:18px"></i></span>
           Study Schedule
         </a>
         <a class="nav-item" data-page="graph" id="nav-graph">
-          <span class="nav-item__icon">🧠</span>
+          <span class="nav-item__icon"><i data-lucide="brain" style="width:18px;height:18px"></i></span>
           Knowledge Graph
+        </a>
+
+        <a class="nav-item" data-page="notes" id="nav-notes">
+          <span class="nav-item__icon"><i data-lucide="file-text" style="width:18px;height:18px"></i></span>
+          Notes
         </a>
 
         <span class="sidebar__section-label" style="margin-top:var(--sp-4)">Social</span>
         <a class="nav-item" data-page="duels" id="nav-duels">
-          <span class="nav-item__icon">⚔️</span>
+          <span class="nav-item__icon"><i data-lucide="swords" style="width:18px;height:18px"></i></span>
           Deadline Duels
-          <span class="nav-item__badge">2</span>
+          <span class="nav-item__badge hidden" id="badge-duels">0</span>
         </a>
         <a class="nav-item" data-page="leaderboard" id="nav-leaderboard">
-          <span class="nav-item__icon">🏆</span>
+          <span class="nav-item__icon"><i data-lucide="trophy" style="width:18px;height:18px"></i></span>
           Wall of Fame
         </a>
       </nav>
 
       <!-- User -->
       <div class="sidebar__footer">
-        <div class="sidebar__user">
+        <div class="sidebar__user" onclick="window.location.hash='settings'" style="cursor:pointer">
           <div class="avatar" id="sidebar-user-avatar">AC</div>
           <div class="sidebar__user-info">
             <div class="sidebar__user-name" id="sidebar-user-name">Alex Chen</div>
@@ -78,14 +91,15 @@
       <!-- Top Header -->
       <header class="header">
         <div class="header__left">
-          <h1 class="header__page-title" id="header-page-title">🏠 Dashboard</h1>
+          <h1 class="header__page-title" id="header-page-title">Dashboard</h1>
         </div>
         <div class="header__right">
           <div class="header__streak" id="header-streak">
-            🔥 <span id="header-streak-count">12</span> day streak
+            <i data-lucide="flame" style="width:16px;height:16px"></i>
+            <span id="header-streak-count">12</span> day streak
           </div>
           <button class="header__notif-btn" id="header-notif-btn">
-            🔔
+            <i data-lucide="bell" style="width:20px;height:20px"></i>
             <span class="header__notif-dot"></span>
           </button>
         </div>
@@ -105,9 +119,9 @@
   <div class="ai-chat">
     <div class="ai-chat__panel hidden" id="ai-chat-panel">
       <div class="ai-chat__header">
-        <div class="ai-chat__header-icon">🤖</div>
+        <div class="ai-chat__header-icon"><i data-lucide="sparkles" style="width:18px;height:18px;color:white"></i></div>
         <div class="ai-chat__header-info">
-          <div class="ai-chat__header-name">ScholarSync AI</div>
+          <div class="ai-chat__header-name">Strello AI</div>
           <div class="ai-chat__header-status">● Online</div>
         </div>
       </div>
@@ -116,10 +130,10 @@
       </div>
       <div class="ai-chat__input-area">
         <input class="ai-chat__input" type="text" placeholder="Ask me anything..." id="ai-chat-input">
-        <button class="ai-chat__send" id="ai-chat-send">→</button>
+        <button class="ai-chat__send" id="ai-chat-send"><i data-lucide="arrow-up" style="width:18px;height:18px"></i></button>
       </div>
     </div>
-    <button class="ai-chat__toggle" id="ai-chat-toggle">🤖</button>
+    <button class="ai-chat__toggle" id="ai-chat-toggle"><i data-lucide="message-circle" style="width:22px;height:22px;color:white"></i></button>
   </div>
 
   <!-- App Script -->
