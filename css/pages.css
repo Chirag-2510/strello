@@ -1524,8 +1524,11 @@
 }
 
 .settings-color-dot--active {
-  border-color: var(--text-primary);
-  box-shadow: 0 0 0 2px white, 0 0 0 4px var(--text-primary);
+  transform: scale(1.1);
+  outline: 2px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px currentColor;
+  border-color: transparent;
 }
 
 /* ══════════════════════════════════════════════════

@@ -5,6 +5,11 @@
 import { getCurrentUser, checkAuth, logout, calculateScore, getBadges } from './data-service.js';
 import { showToast } from './utils/helpers.js';
 import { initChat } from './utils/ai-chat.js';
+import { loadTheme, loadAccent } from './pages/settings.js';
+
+// Apply saved theme + accent immediately (before render) to avoid flash
+loadTheme();
+loadAccent();
 
 import * as dashboard from './pages/dashboard.js';
 import * as inbox from './pages/inbox.js';

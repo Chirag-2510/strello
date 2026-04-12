@@ -353,13 +353,13 @@ function renderAppearanceTab() {
             <div style="font-size:var(--fs-xs);color:var(--text-tertiary)">Primary color used throughout the app.</div>
           </div>
           <div class="settings-row__control">
-            <div style="display:flex;gap:var(--sp-2)">
-              <div class="settings-color-dot settings-color-dot--active" style="background:#7F56D9" title="Purple"></div>
-              <div class="settings-color-dot" style="background:#15B79E" title="Teal"></div>
-              <div class="settings-color-dot" style="background:#2E90FA" title="Blue"></div>
-              <div class="settings-color-dot" style="background:#F04438" title="Red"></div>
-              <div class="settings-color-dot" style="background:#F79009" title="Orange"></div>
-              <div class="settings-color-dot" style="background:#12B76A" title="Green"></div>
+            <div style="display:flex;gap:var(--sp-2)" id="accent-color-picker">
+              <div class="settings-color-dot" data-accent="#7F56D9" data-accent-dim="#6941C6" style="background:#7F56D9" title="Purple"></div>
+              <div class="settings-color-dot" data-accent="#15B79E" data-accent-dim="#0E9384" style="background:#15B79E" title="Teal"></div>
+              <div class="settings-color-dot" data-accent="#2E90FA" data-accent-dim="#1570EF" style="background:#2E90FA" title="Blue"></div>
+              <div class="settings-color-dot" data-accent="#F04438" data-accent-dim="#D92D20" style="background:#F04438" title="Red"></div>
+              <div class="settings-color-dot" data-accent="#F79009" data-accent-dim="#DC6803" style="background:#F79009" title="Orange"></div>
+              <div class="settings-color-dot" data-accent="#12B76A" data-accent-dim="#039855" style="background:#12B76A" title="Green"></div>
             </div>
           </div>
         </div>
@@ -496,6 +496,52 @@ function renderToggleRow(title, desc, id, checked) {
 
 // ── Init ──
 
+// ── Accent Color Utility ──
+
+const ACCENT_NAMES = {
+  '#7F56D9': 'Purple', '#15B79E': 'Teal',  '#2E90FA': 'Blue',
+  '#F04438': 'Red',    '#F79009': 'Orange', '#12B76A': 'Green',
+};
+
+export function applyAccent(color, colorDim) {
+  const root = document.documentElement;
+  // Derive a light tint (~10% opacity) for backgrounds
+  const glow = color + '1E'; // ~12% alpha in hex
+  const light = color + '1A'; // ~10% alpha
+
+  root.style.setProperty('--accent-primary',       color);
+  root.style.setProperty('--accent-primary-dim',   colorDim || color);
+  root.style.setProperty('--accent-primary-glow',  `${color}1E`);
+  root.style.setProperty('--accent-primary-light', `${color}15`);
+  root.style.setProperty('--gradient-primary',     `linear-gradient(135deg, ${color}, ${colorDim || color})`);
+  root.style.setProperty('--gradient-hero',        `linear-gradient(135deg, ${color}, ${colorDim || color})`);
+  root.style.setProperty('--shadow-glow-purple',   `0 0 0 4px ${color}20`);
+
+  localStorage.setItem('strello-accent',     color);
+  localStorage.setItem('strello-accent-dim', colorDim || color);
+}
+
+export function loadAccent() {
+  const color    = localStorage.getItem('strello-accent');
+  const colorDim = localStorage.getItem('strello-accent-dim');
+  if (color) applyAccent(color, colorDim);
+}
+
+// ── Theme Utility ──
+
+export function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('strello-theme', theme);
+}
+
+export function loadTheme() {
+  const saved = localStorage.getItem('strello-theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  return saved;
+}
+
+// ── Init ──
+
 const tabRenderers = {
   profile: () => renderProfileTab(settingsUser),
   notifications: renderNotificationsTab,
@@ -538,6 +584,49 @@ function bindTabHandlers(tab) {
   if (tab === 'account') {
     document.getElementById('export-data-btn')?.addEventListener('click', () => {
       showToast('Export Started', 'Your data export is being prepared...', 'info');
+    });
+  }
+
+  if (tab === 'appearance') {
+    // Mark active theme
+    const currentTheme = localStorage.getItem('strello-theme') || 'light';
+    document.querySelectorAll('.settings-theme-option').forEach(opt => {
+      opt.classList.toggle('settings-theme-option--active', opt.dataset.theme === currentTheme);
+    });
+
+    // Wire theme selection
+    document.querySelectorAll('.settings-theme-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const theme = opt.dataset.theme;
+        applyTheme(theme);
+        document.querySelectorAll('.settings-theme-option').forEach(o =>
+          o.classList.toggle('settings-theme-option--active', o.dataset.theme === theme)
+        );
+        const labels = { light: 'Light', dark: 'Dark', system: 'System' };
+        showToast('Theme Changed', `${labels[theme]} theme applied.`, 'success');
+      });
+    });
+
+    // Mark active accent
+    const currentAccent = localStorage.getItem('strello-accent') || '#7F56D9';
+    document.querySelectorAll('.settings-color-dot').forEach(dot => {
+      dot.classList.toggle('settings-color-dot--active', dot.dataset.accent === currentAccent);
+    });
+
+    // Wire accent selection
+    document.querySelectorAll('.settings-color-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        const color    = dot.dataset.accent;
+        const colorDim = dot.dataset.accentDim;
+        applyAccent(color, colorDim);
+
+        document.querySelectorAll('.settings-color-dot').forEach(d =>
+          d.classList.toggle('settings-color-dot--active', d.dataset.accent === color)
+        );
+
+        const name = ACCENT_NAMES[color] || 'Custom';
+        showToast('Accent Updated', `${name} accent applied.`, 'success');
+      });
     });
   }
 
